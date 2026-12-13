@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Para ti</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    background:#000;
+    color:#fff;
+    font-family:"Times New Roman",serif;
+    overflow:hidden;
+}
+
+#background{
+    position:fixed;
+    inset:0;
+    background:radial-gradient(circle at center,#180909 0%,#080404 40%,#020202 100%);
+    transition:background 2s ease;
+}
+
+#vignette{
+    position:fixed;
+    inset:0;
+    background:radial-gradient(circle,transparent 35%,rgba(0,0,0,.85) 100%);
+    pointer-events:none;
+}
+
+.particle{
+    position:fixed;
+    width:2px;
+    height:2px;
+    background:rgba(255,255,255,.45);
+    border-radius:50%;
+    animation:floatParticle linear infinite;
+}
+
+@keyframes floatParticle{
+    from{
+        transform:translateY(100vh);
+        opacity:0;
+    }
+    20%{
+        opacity:1;
+    }
+    80%{
+        opacity:1;
+    }
+    to{
+        transform:translateY(-10vh);
+        opacity:0;
+    }
+}
+
+.scene{
+    position:absolute;
+    inset:0;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    text-align:center;
+    opacity:0;
+    visibility:hidden;
+    transform:scale(1.03);
+    transition:opacity 1.4s ease,transform 1.4s ease;
+}
+
+.scene.active{
+    opacity:1;
+    visibility:visible;
+    transform:scale(1);
+}
+
+.content{
+    width:min(90vw,700px);
+}
+
+.small{
+    text-transform:uppercase;
+    letter-spacing:4px;
+    opacity:.7;
+    margin-bottom:25px;
+}
+
+.title{
+    font-size:clamp(35px,7vw,75px);
+    font-weight:normal;
+    line-height:1.1;
+}
+
+.text{
+    font-size:clamp(21px,4vw,32px);
+    line-height:1.6;
+    margin-top:25px;
+}
+
+.fade-text{
+    animation:fadeText 2s ease forwards;
+}
+
+@keyframes fadeText{
+    from{
+        opacity:0;
+        transform:translateY(15px);
+    }
+    to{
+        opacity:1;
+        transform:translateY(0);
+    }
+}
+
+.button{
+    margin-top:45px;
+    background:transparent;
+    color:#fff;
+    border:1px solid rgba(255,255,255,.6);
+    padding:14px 28px;
+    font-family:"Times New Roman",serif;
+    font-size:16px;
+    letter-spacing:4px;
+    cursor:pointer;
+    transition:.4s;
+}
+
+.button:hover{
+    background:#fff;
+    color:#000;
+}
+
+#scene1 .title{
+    text-shadow:0 0 25px rgba(120,180,255,.15);
+}
+
+#scene1 .subtitle{
+    margin-top:20px;
+    font-size:20px;
+    font-style:italic;
+    opacity:.45;
+}
+
+.memory{
+    margin-top:35px;
+    padding:25px;
+    border-left:1px solid rgba(255,255,255,.3);
+    border-right:1px solid rgba(255,255,255,.3);
+    font-style:italic;
+}
+
+#scene4{
+    background:radial-gradient(circle at center,rgba(20,65,100,.3),transparent 60%);
+}
+
+#scene4 .title{
+    color:#b8d9ff;
+}
+
+.heart{
+    width:55px;
+    height:55px;
+    margin:30px auto 0;
+    position:relative;
+    transform:rotate(-45deg);
+    background:#8fc7ff;
+    animation:heartbeat 1.4s infinite;
+}
+
+.heart:before,
+.heart:after{
+    content:"";
+    position:absolute;
+    width:55px;
+    height:55px;
+    border-radius:50%;
+    background:#8fc7ff;
+}
+
+.heart:before{
+    top:-27px;
+    left:0;
+}
+
+.heart:after{
+    left:27px;
+    top:0;
+}
+
+@keyframes heartbeat{
+    0%,100%{
+        transform:rotate(-45deg) scale(1);
+    }
+    50%{
+        transform:rotate(-45deg) scale(1.15);
+    }
+}
+
+#scene5{
+    background:transparent;
+}
+
+#scene6{
+    background:#000;
+}
+
+/* Corazón final: ahora permanece en la parte superior */
+#scene6 .content{
+    width:100%;
+    height:100%;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    position:relative;
+}
+
+/* Espacio superior para el corazón y su brillo */
+#scene6 .heart{
+    flex:0 0 auto;
+    margin:75px auto 0;
+    filter:
+        drop-shadow(0 0 8px rgba(100,180,255,.8))
+        drop-shadow(0 0 20px rgba(70,150,220,.6))
+        drop-shadow(0 0 35px rgba(40,110,180,.4));
+}
+
+#scene6 .heart:before,
+#scene6 .heart:after{
+    background:#8fc7ff;
+}
+
+/* Carta final: centrada, con desplazamiento si el texto no cabe en pantalla */
+#scene6 .final-message{
+    position:absolute;
+    top:23%;
+    left:50%;
+    transform:translateX(-50%);
+    width:min(88vw,700px);
+    max-height:calc(100% - 180px);
+    overflow-y:auto;
+    padding:12px 8px 24px;
+    text-align:center;
+    font-size:clamp(16px,2.5vw,21px);
+    line-height:1.5;
+    scrollbar-width:thin;
+    scrollbar-color:rgba(143,199,255,.45) transparent;
+}
+
+#scene6 .final-message p{
+    margin:0;
+}
+
+#musicControl{
+    position:fixed;
+    bottom:20px;
+    right:20px;
+    display:none;
+    z-index:10;
+}
+
+#musicControl button{
+    background:transparent;
+    color:#fff;
+    border:1px solid rgba(255,255,255,.4);
+    padding:8px 12px;
+    font-family:"Times New Roman",serif;
+    cursor:pointer;
+}
+
+@media(max-width:600px){
+    .content{
+        width:88vw;
+    }
+
+    .text{
+        font-size:22px;
+    }
+
+    .button{
+        padding:12px 22px;
+    }
+
+    #scene6 .heart{
+        margin-top:65px;
+    }
+
+    #scene6 .final-message{
+        top:23%;
+        width:88vw;
+        max-height:calc(100% - 155px);
+        font-size:17px;
+        line-height:1.45;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div id="background"></div>
+<div id="vignette"></div>
+
+<audio id="music" loop>
+    <source src="musica.mp3" type="audio/mpeg">
+</audio>
+
+<!-- ESCENA 1 -->
+<div class="scene active" id="scene1">
+    <div class="content">
+        <div class="title">
+            Para mi linda<br>programadora
+        </div>
+
+        <div class="subtitle">
+            te amo mi amor
+        </div>
+
+        <button class="button" onclick="startStory()">ENTRAR</button>
+    </div>
+</div>
+
+<!-- ESCENA 2 -->
+<div class="scene" id="scene2">
+    <div class="content">
+        <div class="title">
+            Como vi que<br>ya te gusto programar
+        </div>
+
+        <div class="text fade-text">
+            Quise hacerte este regalito
+        </div>
+
+        <button class="button" onclick="nextScene()">SIGUIENTE</button>
+    </div>
+</div>
+
+<!-- ESCENA 3 -->
+<div class="scene" id="scene3">
+    <div class="content">
+        <div class="title">
+            Porque ya sabes<br>que dia es hoy...
+        </div>
+
+        <div class="memory">
+            Un dia que marco algo<br>muy bonito para los dos
+        </div>
+
+        <button class="button" onclick="nextScene()">SIGUIENTE</button>
+    </div>
+</div>
+
+<!-- ESCENA 4 -->
+<div class="scene" id="scene4">
+    <div class="content">
+        <div class="title">
+            13 de diciembre
+        </div>
+
+        <div class="text fade-text">
+            hoy 4 añitos de novios amorcito
+        </div>
+
+        <div class="heart"></div>
+
+        <button class="button" onclick="nextScene()">SIGUIENTE</button>
+    </div>
+</div>
+
+<!-- ESCENA 5 -->
+<div class="scene" id="scene5">
+    <div class="content">
+        <div class="title">
+            Asi que
+        </div>
+
+        <div class="text fade-text">
+            este es mi regalito para ti mi amor
+        </div>
+
+        <button class="button" onclick="nextScene()">★</button>
+    </div>
+</div>
+
+<!-- ESCENA 6 -->
+<div class="scene" id="scene6">
+    <div class="content">
+        <div class="heart"></div>
+        <div class="final-message">
+            <p>Mi querida niña, al estar haciendote esta carta, me trae muy bonitos recuerdos de cuando aun estabamos en la secu y nos escribiamos cartitas, a mi me gustaba mucho poder recitarte mis palabras asi aunque tuviera una letra muy fea y cuando las terminaba no sabia si les entenderias, aunque siempre que las hacia escribia muy despacito para hacertela entendible, pero igual me quedaban partes que no se les entendia porque la mano se me empezaba a mover muy rapido porque me emocionaba al pensar en ti por cada palabra que ponia, y aunque yo sali antes que tu de ahi, eso no me impidio darte una ultima carta, yendo desde mi prepa hasta la secu otraves para intentar dartela, y aunque despues de que me dijeran que no se podia y crei que no te la iba a poder dar, me acuerdo que justo estaba ahi la teacher de ingles y fue ella la que me hizo el favor de entregartela, prueba de que para nuestro amor no hay imposibles y siempre se puede buscar una manera de poder cruzarnos el uno con el otro, y prueba de que aunque por muy lejos que tu estes de mi yo siempre seguire viendo por nosotros y demostrandote que no importa lo que sea yo siempre voy a estar para ti mi amor, llueva, truene o relampaguee yo moveria cielo mar y tierra por ti mi vida, asi que te recalco que nunca esperes que yo te deje por alguien mas porque contigo es con quien quiero estar siempre, te amo y te adoro mucho mi linda princesita, feliz aniversario cariño💙</p>
+        </div>
+    </div>
+</div>
+
+<div id="musicControl">
+    <button onclick="toggleMusic()">♫</button>
+</div>
+
+<script>
+let currentScene=1;
+const totalScenes=6;
+
+for(let i=0;i<35;i++){
+    const particle=document.createElement("div");
+    particle.className="particle";
+
+    particle.style.left=Math.random()*100+"vw";
+    particle.style.animationDuration=(8+Math.random()*12)+"s";
+    particle.style.animationDelay=Math.random()*10+"s";
+
+    document.body.appendChild(particle);
+}
+
+function startStory(){
+    const music=document.getElementById("music");
+
+    music.volume=.45;
+
+    music.play().catch(()=>{});
+
+    document.getElementById("musicControl").style.display="block";
+
+    nextScene();
+}
+
+function nextScene(){
+    const oldScene=document.getElementById("scene"+currentScene);
+
+    oldScene.classList.remove("active");
+
+    currentScene++;
+
+    if(currentScene>totalScenes){
+        currentScene=1;
+    }
+
+    const newScene=document.getElementById("scene"+currentScene);
+
+    newScene.classList.add("active");
+
+    updateBackground();
+}
+
+function updateBackground(){
+    const background=document.getElementById("background");
+
+    if(currentScene===1){
+        background.style.background=
+        "radial-gradient(circle at center,#180909 0%,#080404 40%,#020202 100%)";
+    }
+
+    if(currentScene===2){
+        background.style.background=
+        "radial-gradient(circle at center,#180909 0%,#080404 40%,#020202 100%)";
+    }
+
+    if(currentScene===3){
+        background.style.background=
+        "radial-gradient(circle at center,#180909 0%,#080404 40%,#020202 100%)";
+    }
+
+    if(currentScene===4){
+        background.style.background=
+        "radial-gradient(circle at center,#091825 0%,#080c10 40%,#020202 100%)";
+    }
+
+    if(currentScene===5){
+        background.style.background=
+        "radial-gradient(circle at center,#091825 0%,#080c10 40%,#020202 100%)";
+    }
+
+    if(currentScene===6){
+        background.style.background=
+        "#000";
+    }
+}
+
+function toggleMusic(){
+    const music=document.getElementById("music");
+
+    if(music.paused){
+        music.play();
+    }else{
+        music.pause();
+    }
+}
+
+document.addEventListener("keydown",function(e){
+    if(e.key==="Enter"){
+        nextScene();
+    }
+});
+</script>
+
+</body>
+</html>
